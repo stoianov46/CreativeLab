@@ -135,6 +135,27 @@ host's env vars, or the contact form can't deliver leads. If you deploy behind a
 platform that needs a `Dockerfile` or specific build adapter, that isn't
 set up yet — ask before assuming a target platform.
 
+#### Static HTML snapshot (shared Apache/cPanel hosting only)
+
+This is **not** `output: "export"` and does not change the app. It is an
+optional, read-only export of the production build for hosts that can only
+serve files:
+
+```bash
+npm run build && npm run site:static     # → .static-export/site/ and .static-export/site.tar.gz
+```
+
+It starts `next start` on port 3005 (`--port`), saves every URL in
+`/sitemap.xml` as `<path>/index.html`, rewrites `_next/image?...` to the
+direct file and removes `srcSet`/`sizes`, copies `.next/static` and `public/`,
+strips macOS `._*` files, sets 755/644 permissions, runs a local verification
+and builds the tarball. It uploads nothing. **Limits:** `/api/contact` does not
+exist in a snapshot (the contact form cannot deliver leads), the security
+headers from `next.config.ts` are not applied, and images are the original
+files (no AVIF/WebP resizing). `.static-export/htaccess-avif.snippet.txt` is a
+line to *append* to the server's `.htaccess` (never replace it). Uploading and
+the Cloudflare cache purge are manual steps — see `TO-DO_2026-11-03.md` §9.
+
 Before a real launch, see the outstanding items in `TO-DO_2026-11-03.md`'s
 "Open Questions & Blockers" section (contact details, bot credentials,
 email/CRM delivery for the contact form) and its phase checklist.

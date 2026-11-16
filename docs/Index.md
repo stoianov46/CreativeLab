@@ -25,17 +25,18 @@ change (see [AGENTS.md](../AGENTS.md)).
 | File | What it controls |
 |---|---|
 | `next.config.ts` | Next.js config — `allowedDevOrigins` (LAN testing), `experimental.globalNotFound` (localized 404 in `src/app/global-not-found.tsx`), AVIF/WebP images, security headers; must stay without static export |
-| `package.json` | Scripts: `dev`, `build`, `start`, `lint`, `contact:check`, `nav:check`, `site:check`, `pricing:check`, `pricing:master`, `i18n:check`, `i18n:sync`, `i18n:pending`, `i18n:accept`, `i18n:export`; `jiti` (dev) lets `scripts/i18n.mjs` load the TS content |
+| `package.json` | Scripts: `dev`, `build`, `start`, `lint`, `contact:check`, `nav:check`, `site:check`, `site:static`, `pricing:check`, `pricing:master`, `i18n:check`, `i18n:sync`, `i18n:pending`, `i18n:accept`, `i18n:export`; `jiti` (dev) lets `scripts/i18n.mjs` load the TS content |
 | `scripts/i18n.mjs` | Translation check/sync/export — see [i18n.md](./i18n.md) |
 | `scripts/contact-check.mjs` | `npm run contact:check` — runs the real `/api/contact` handler with a mocked Telegram: validation, honeypot, rate limit, option whitelist, escaping, attribution lines (no real lead is sent) |
 | `scripts/site-check.mjs` | `npm run site:check` — crawls the production build in all 4 locales (status, title, description, H1, canonical, hreflang, JSON-LD, alt, links, banned phrases, old domains, duplicate content, schema rules, direct answer / description / FAQ / links / keyword / word count on commercial pages); `-- --write-audit` regenerates [AUDIT.md](../AUDIT.md) and the four generated maps listed above |
+| `scripts/static-snapshot.mjs` | `npm run site:static` (after `npm run build`) — optional static HTML snapshot of the production build for Apache/cPanel hosting: `.static-export/site/` + `.static-export/site.tar.gz`; fixes `_next/image`/`srcSet`/`sizes`, local verification, uploads nothing. Not `output: "export"`; the contact form does not work in a snapshot — see [README](../README.md) "Static HTML snapshot" and [TO-DO §9](../TO-DO_2026-11-03.md) |
 | `scripts/nav-check.mjs` | `npm run nav:check` — mobile menu first level is exactly the 8 service categories in EN/RU/TH/HE; panel built from `mobileNav` |
 | `scripts/pricing-check.mjs` | `npm run pricing:check` (verify) / `npm run pricing:master` (regenerate the table in PRICING_MASTER.md) — every row on a priceId, no figures in locale files, numbers identical across locales — see [PRICING_MASTER.md](../PRICING_MASTER.md) |
 | `src/content/pricing.ts` | **Single source of truth for prices** (THB min/max, unit, revisions, turnaround); content rows reference it by `priceId` |
 | `src/proxy.ts` | Locale routing (EN unprefixed, `/ru` `/th` `/he`); bypass list for `/api`, `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` |
 | `tsconfig.json` | TypeScript; excludes `bots/` (separate package) |
 | `.env.example` | Template for `.env.local` — every env var the site reads |
-| `.gitignore` | Ignores `.env*` except `.env.example`; `.i18n-source/` (export output) |
+| `.gitignore` | Ignores `.env*` except `.env.example`; `.i18n-source/` (export output); `/.static-export/` (`site:static` output) |
 | `Makefile` | `make help` — app + board/workflow shortcuts |
 | `.github/workflows/ci.yml` | CI: site (lint → `i18n:check` → `pricing:check` → `contact:check` → `nav:check` → build → `tsc --noEmit` → `site:check`) + bots job (`bots/`: typecheck + flow tests) |
 | `.github/workflows/project-status-sync.yml` | Syncs issue status to the GitHub Project board |
