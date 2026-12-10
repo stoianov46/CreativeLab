@@ -4,6 +4,8 @@ import { INDUSTRIES } from "@/content/industries";
 import { LOCATIONS } from "@/content/locations";
 import { SITE } from "@/content/site";
 
+export const dynamic = "force-static";
+
 /**
  * Long-form companion to /llms.txt (llmstxt.org convention): the same
  * service tree, but with each page's direct answer, scope and FAQs inlined

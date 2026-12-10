@@ -16,7 +16,9 @@ const nextConfig: NextConfig = {
 
   images: {
     // AVIF first (smaller), WebP fallback — next/image negotiates per browser.
-    formats: ["image/avif", "image/webp"],
+    formats: ["image/webp"],
+    // Disable image optimization (requires a running server for /_next/image).
+    unoptimized: true,
   },
 
   // Security headers on every response (proposal §14 TECH). Fingerprinted

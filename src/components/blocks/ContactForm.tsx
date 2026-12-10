@@ -131,40 +131,27 @@ export function ContactForm({
     setStatus("submitting");
     const service = serviceContext || values.service.trim() || null;
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: values.name.trim(),
-          email: values.email.trim(),
-          phone: values.phone.trim(),
-          message: values.message.trim(),
-          consent: values.consent,
-          service,
-          location: values.location,
-          businessType: values.businessType,
-          budget: values.budget,
-          timeline: values.timeline,
-          replyLanguage: values.replyLanguage,
-          locale: splitLocaleFromPathname(pathname).locale,
-          page: window.location.href.slice(0, 500),
-          referrer: document.referrer.slice(0, 500),
-          ...readAttribution(),
-          website: values.website, // honeypot
-        }),
-      });
-      if (res.status === 429) {
-        setStatus("rate-limited");
-        track("form_error", { reason: "rate_limited" });
-        return;
-      }
-      if (!res.ok) throw new Error("Request failed");
+      // Static hosting has no /api/contact endpoint: compose a prefilled email instead of faking a server submit.
+      const subject = encodeURIComponent(`Website inquiry — ${service ?? "general"} (${values.name.trim()})`);
+      const bodyLines = [
+        `Name: ${values.name.trim()}`,
+        `Email: ${values.email.trim()}`,
+        values.phone.trim() ? `Phone: ${values.phone.trim()}` : null,
+        `Service: ${service ?? ""}`,
+        `Location: ${values.location ?? ""}`,
+        `Business type: ${values.businessType ?? ""}`,
+        `Budget: ${values.budget ?? ""}`,
+        `Timeline: ${values.timeline ?? ""}`,
+        `Reply language: ${values.replyLanguage ?? ""}`,
+        `Page: ${window.location.href}`,
+        "",
+        values.message.trim(),
+      ].filter(Boolean).join("\n");
+      window.location.href = `mailto:hello@creativelab.in.th?subject=${subject}&body=${encodeURIComponent(bodyLines)}`;
       setStatus("success");
       track("form_submit", { service: service ?? "" });
     } catch {
-      // Stay on the review step with everything still filled in, so a retry is one click.
       setStatus("error");
-      track("form_error", { reason: "delivery" });
     }
   }
 

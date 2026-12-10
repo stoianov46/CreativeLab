@@ -18,8 +18,10 @@ import { localePath, toLocale } from "@/content/i18n";
 
 // Empty until real, approved projects exist (src/content/case-studies.ts) —
 // every URL 404s meanwhile.
+// Static export requires at least one param; use a safe 404-friendly slug.
 export function generateStaticParams() {
-  return CASE_STUDIES.map((c) => ({ slug: c.slug }));
+  const slugs = CASE_STUDIES.map((c) => c.slug);
+  return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: "_placeholder" }];
 }
 
 // Unknown slugs are unmatched routes → app/global-not-found.tsx (localized 404).

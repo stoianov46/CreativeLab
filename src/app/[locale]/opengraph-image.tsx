@@ -1,4 +1,7 @@
 import { ImageResponse } from "next/og";
+import { LOCALES } from "@/content/i18n";
+export type Params = { locale: "en" | "ru" | "th" | "he" };
+
 
 /**
  * Default share image for every page (proposal: OG images). Brand-only and
@@ -6,6 +9,13 @@ import { ImageResponse } from "next/og";
  * and a consistent brand card is what shows in chat previews anyway. Swap for
  * real photography once the client supplies it.
  */
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+
 export const alt = "CreativeLAB — creative advertising & marketing agency on Koh Phangan, Koh Samui and Koh Tao";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
